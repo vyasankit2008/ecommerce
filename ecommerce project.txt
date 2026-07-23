@@ -1,0 +1,303 @@
+1. mkdir ecommerce-microservices
+   cd ecommerce-microservices
+
+2. mkdir backend
+   cd backend
+
+3. nest new api-gateway
+   Choose : npm
+
+   Install Packages :   
+	cd api-gateway
+	npm i @nestjs/config
+	npm i @nestjs/jwt @nestjs/passport passport passport-jwt
+	npm i bcrypt
+	npm i @nestjs/typeorm typeorm pg
+	npm i @nestjs/microservices
+	npm i class-validator class-transformer
+
+   Create Folders : 
+	mkdir src/auth
+	mkdir src/auth/guards
+	mkdir src/auth/decorators
+	mkdir src/users
+	mkdir src/products
+	mkdir src/orders
+
+   Create Files : Using Windows : 
+	ni src/auth/auth.controller.ts
+	ni src/auth/auth.service.ts
+	ni src/auth/auth.module.ts
+	ni src/auth/jwt.strategy.ts
+
+	ni src/auth/guards/jwt.guard.ts
+	ni src/auth/guards/roles.guard.ts
+
+	ni src/auth/decorators/roles.decorator.ts
+
+	ni src/users/user.entity.ts
+	ni src/users/users.service.ts
+	ni src/users/users.module.ts
+
+	ni src/products/product.controller.ts
+	ni src/products/product.module.ts
+
+	ni src/orders/order.controller.ts
+	ni src/orders/order.module.ts
+
+api-gateway structure ::
+
+api-gateway/
+src/
+
+├── auth/
+│   ├── auth.controller.ts
+│   ├── auth.service.ts
+│   ├── auth.module.ts
+│   ├── jwt.strategy.ts
+│   ├── guards/
+│   │   ├── jwt.guard.ts
+│   │   └── roles.guard.ts
+│   └── decorators/
+│       └── roles.decorator.ts
+│
+├── users/
+│   ├── user.entity.ts
+│   ├── users.service.ts
+│   └── users.module.ts
+│
+├── products/
+│   ├── product.controller.ts
+│   └── product.module.ts
+│
+├── orders/
+│   ├── order.controller.ts
+│   └── order.module.ts
+│
+├── app.module.ts
+└── main.ts
+
+.env
+
+================
+api-gateway/.env
+
+PORT=3100
+
+JWT_SECRET=mysecretkey
+JWT_EXPIRE=1d
+
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+DATABASE_NAME=auth_db
+DATABASE_USER=postgres
+DATABASE_PASSWORD=postgres
+
+PRODUCT_SERVICE_HOST=localhost
+PRODUCT_SERVICE_PORT=3001
+
+ORDER_SERVICE_HOST=localhost
+ORDER_SERVICE_PORT=3002
+
+=======================================
+
+4. Go to Backend Root : Create product-service
+	nest new product-service 
+	choose npm
+	
+	Install Packages :
+		cd product-service
+		npm install @nestjs/config
+		npm install @nestjs/microservices
+		npm install @nestjs/typeorm typeorm pg
+		npm install class-validator class-transformer
+		
+	Create folder : 
+		mkdir src/products
+		mkdir src/products/dto
+
+	Create Files : Using Windows : 
+		ni src/products/product.controller.ts
+		ni src/products/product.service.ts
+		ni src/products/product.entity.ts
+		ni src/products/product.module.ts
+
+		ni src/products/dto/create-product.dto.ts
+		ni src/products/dto/update-product.dto.ts
+
+Product Service Structure ::
+
+product-service/
+src/
+
+├── products/
+│
+│── dto/
+│   ├── create-product.dto.ts
+│   └── update-product.dto.ts
+│
+├── product.controller.ts
+├── product.service.ts
+├── product.entity.ts
+├── product.module.ts
+│
+├── app.module.ts
+└── main.ts
+
+.env
+
+PORT=3200
+
+
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+DATABASE_NAME=product_db
+DATABASE_USER=postgres
+DATABASE_PASSWORD=postgres
+
+
+5. Go to Backend root : Create order-service
+	nest new order-service
+
+	Install Packages :
+		cd order-service
+		npm install @nestjs/config
+		npm install @nestjs/microservices
+		npm install @nestjs/typeorm typeorm pg
+		npm install class-validator class-transformer
+
+	Create Folder : 
+		mkdir src/orders
+		mkdir src/orders/dto
+	Create Files : 
+		ni src/orders/order.controller.ts
+		ni src/orders/order.service.ts
+		ni src/orders/order.entity.ts
+		ni src/orders/order.module.ts
+
+		ni src/orders/product.client.ts
+
+		ni src/orders/dto/create-order.dto.ts
+
+Order Service Structure :: 
+
+order-service/
+src/
+
+├── orders/
+│
+│── dto/
+│   └── create-order.dto.ts
+│
+├── order.controller.ts
+├── order.service.ts
+├── order.entity.ts
+├── order.module.ts
+├── product.client.ts
+│
+├── app.module.ts
+└── main.ts
+
+.env
+
+PORT=3300
+
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+DATABASE_NAME=dynamic-commerce-platform
+DATABASE_USER=postgres
+DATABASE_PASSWORD=Admin@123
+
+PRODUCT_SERVICE_HOST=localhost
+PRODUCT_SERVICE_PORT=3200
+
+
+==============
+
+FrontEnd : next
+
+npx create-next-app frontend
+
+Choose : 
+	✔ TypeScript? Yes
+	✔ ESLint? Yes
+	✔ Tailwind CSS? Yes
+	✔ src/ directory? Yes
+	✔ App Router? Yes
+	✔ Turbopack? Yes
+
+	cd frontend
+	npm install axios
+	npm install react-hook-form
+	npm install jwt-decode
+	npm install axios react-hook-form
+
+
+	mkdir src\components
+	mkdir src\services
+	mkdir src\hooks
+	mkdir src\app\login
+	mkdir src\app\register
+	mkdir src\app\admin\products
+	mkdir src\app\orders
+
+	ni src\components\Navbar.tsx
+	ni src\components\Input.tsx
+	ni src\components\ProductForm.tsx
+	ni src\components\OrderForm.tsx
+
+	ni src\services\api.ts
+	ni src\services\auth.service.ts
+	ni src\services\product.service.ts
+	ni src\services\order.service.ts
+
+	ni src\hooks\useAuth.ts
+
+	ni src\middleware.ts
+	ni .env.local
+
+Folder Structure : 
+
+frontend
+│
+├── .env.local
+│
+└── src
+    │
+    ├── app
+    │   │
+    │   ├── layout.tsx
+    │   ├── page.tsx
+    │   ├── globals.css
+    │   │
+    │   ├── login
+    │   │   └── page.tsx
+    │   │
+    │   ├── register
+    │   │   └── page.tsx
+    │   │
+    │   ├── orders
+    │   │   └── page.tsx
+    │   │
+    │   └── admin
+    │       └── products
+    │           └── page.tsx
+    │
+    ├── components
+    │   ├── Navbar.tsx
+    │   ├── Input.tsx
+    │   └── Button.tsx
+    │
+    ├── services
+    │   ├── api.ts
+    │   ├── auth.service.ts
+    │   ├── product.service.ts
+    │   └── order.service.ts
+    │
+    └── hooks
+        └── useAuth.ts
+
+.env.local
+NEXT_PUBLIC_API_URL=http://localhost:3100
+
+
