@@ -1,35 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createOrder } from "@/services/order.service";
+
+interface Product {
+  id: number;
+  name: string;
+  price: number;
+  stock: number;
+}
 
 interface CreateOrderDialogProps {
   open: boolean;
+  product: Product | null;
   onClose: () => void;
   onSuccess: () => void;
 }
 
 export default function CreateOrderDialog({
   open,
+  product,
   onClose,
   onSuccess,
 }: CreateOrderDialogProps) {
-  const [customerName, setCustomerName] = useState("");
-  const [productName, setProductName] = useState("");
   const [quantity, setQuantity] = useState(1);
-  const [price, setPrice] = useState(0);
-  const [status, setStatus] = useState("Pending");
   const [loading, setLoading] = useState(false);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (open) {
+      setQuantity(1);
+    }
+  }, [open]);
 
-  const resetForm = () => {
-    setCustomerName("");
-    setProductName("");
-    setQuantity(1);
-    setPrice(0);
-    setStatus("Pending");
-  };
+  if (!open || !product) return null;
+
+  const total = quantity * product.price;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,135 +43,85 @@ export default function CreateOrderDialog({
       setLoading(true);
 
       await createOrder({
-        customerName,
-        productName,
+        productId: product.id,
         quantity,
-        price,
-        status,
       });
 
-      resetForm();
       onSuccess();
       onClose();
-    } catch (error) {
-      console.error("Failed to create order:", error);
+    } catch (err) {
+      console.error(err);
       alert("Failed to create order");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleClose = () => {
-    resetForm();
-    onClose();
-  };
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-lg rounded-xl bg-white shadow-xl">
-        {/* Header */}
-        <div className="border-b px-6 py-4">
-          <h2 className="text-xl font-semibold text-gray-800">
-            Create New Order
-          </h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+      <div className="w-full max-w-md rounded-xl bg-white shadow-lg">
+        <div className="border-b p-5">
+          <h2 className="text-xl font-semibold">Create Order</h2>
         </div>
 
-        {/* Form */}
         <form onSubmit={handleSubmit}>
           <div className="space-y-5 p-6">
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Customer Name
-              </label>
+              <label className="mb-2 block text-sm font-medium">Product</label>
+
               <input
-                type="text"
-                required
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="Enter customer name"
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                readOnly
+                value={product.name}
+                className="w-full rounded-lg border bg-gray-100 px-3 py-2"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Product Name
-              </label>
+              <label className="mb-2 block text-sm font-medium">Price</label>
+
               <input
-                type="text"
-                required
-                value={productName}
-                onChange={(e) => setProductName(e.target.value)}
-                placeholder="Enter product name"
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                readOnly
+                value={`₹ ${product.price}`}
+                className="w-full rounded-lg border bg-gray-100 px-3 py-2"
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Quantity
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  required
-                  value={quantity}
-                  onChange={(e) => setQuantity(Number(e.target.value))}
-                  className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-                />
-              </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium">Quantity</label>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Price
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  required
-                  value={price}
-                  onChange={(e) => setPrice(Number(e.target.value))}
-                  className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-                />
-              </div>
+              <input
+                type="number"
+                min={1}
+                max={product.stock}
+                value={quantity}
+                onChange={(e) => setQuantity(Number(e.target.value))}
+                className="w-full rounded-lg border px-3 py-2"
+              />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Status
-              </label>
+              <label className="mb-2 block text-sm font-medium">Total</label>
 
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-              >
-                <option value="Pending">Pending</option>
-                <option value="Processing">Processing</option>
-                <option value="Shipped">Shipped</option>
-                <option value="Delivered">Delivered</option>
-                <option value="Cancelled">Cancelled</option>
-              </select>
+              <input
+                readOnly
+                value={`₹ ${total}`}
+                className="w-full rounded-lg border bg-gray-100 px-3 py-2 font-semibold"
+              />
             </div>
           </div>
 
-          {/* Footer */}
-          <div className="flex justify-end gap-3 border-t px-6 py-4">
+          <div className="flex justify-end gap-3 border-t p-5">
             <button
               type="button"
-              onClick={handleClose}
-              disabled={loading}
-              className="rounded-lg border border-gray-300 px-5 py-2 font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={onClose}
+              className="rounded-lg border px-4 py-2"
             >
               Cancel
             </button>
 
             <button
-              type="submit"
               disabled={loading}
-              className="rounded-lg bg-blue-600 px-5 py-2 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-blue-600 px-5 py-2 text-white"
             >
               {loading ? "Creating..." : "Create Order"}
             </button>

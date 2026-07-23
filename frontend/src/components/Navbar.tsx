@@ -184,7 +184,7 @@ export default function Navbar() {
           )}
 
           <Link
-            href="/orders"
+            href={role === "ADMIN" ? "/admin/orders" : "/orders"}
             className={`
     flex
     items-center
@@ -194,7 +194,7 @@ export default function Navbar() {
     transition
     duration-200
 
-    ${activeMenu("/orders")}
+    ${activeMenu(role === "ADMIN" ? "/admin/orders" : "/orders")}
   `}
           >
             <ShoppingCart size={20} />

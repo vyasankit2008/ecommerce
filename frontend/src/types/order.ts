@@ -21,11 +21,8 @@ export interface Order {
 }
 
 export interface CreateOrderDto {
-  customerName: string;
-  productName: string;
+  productId: number;
   quantity: number;
-  price: number;
-  status: string;
 }
 
 export interface UpdateOrderStatusDto {
